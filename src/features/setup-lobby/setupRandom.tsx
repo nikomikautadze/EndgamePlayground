@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { lichessRepo } from '../../infrastructure/lichessRepository.ts';
+import { lichessRepo } from '../../infrastructure/oracleRepository.ts';
 import { EndgameDecider } from '../../domain/endgame/endgameDecider.ts';
 import { GameRecord } from '../../domain/interfaces/iGameRepository.ts';
 
@@ -19,27 +19,27 @@ export function LichessRandomSetup({ onStart }: Props) {
   const handleStart = async () => {
     setIsLoading(true);
     setErrorMsg('');
-    let found = false;
-    let attempts = 0;
-    const maxAttempts = 1000;
+    const maxAttempts = 10;
 
     try {
-      while (attempts < maxAttempts && !found) {
-        attempts++;
+      for (let attempts = 0; attempts < maxAttempts; attempts++) {
         const game = await lichessRepo.getRandomGame();
-        const endgameFen = EndgameDecider.extractFromPgn(game.pgn);
+        if (!game.pgn) continue;
 
+        const endgameFen = EndgameDecider.extractFromPgn(game.pgn);
         if (endgameFen) {
           onStart(difficulty, endgameFen, game);
-          found = true;
           return;
         }
       }
-      if (!found) {
-        setErrorMsg('No se encontró una partida válida');
-      }
+      setErrorMsg(
+        'No valid endgame was found after 10 random games. Try again.',
+      );
     } catch (error) {
       console.error('Failed to start random game', error);
+      setErrorMsg(
+        error instanceof Error ? error.message : 'Failed to fetch random game',
+      );
     } finally {
       setIsLoading(false);
     }

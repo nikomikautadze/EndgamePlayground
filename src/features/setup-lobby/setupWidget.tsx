@@ -9,6 +9,14 @@ import { GameRecord } from '../../domain/interfaces/iGameRepository.ts';
 type SetupMode = 'menu' | 'local' | 'lichess-search' | 'lichess-random';
 type LocalInputMode = 'fen' | 'pgn';
 
+function extractEndgameWithRetries(pgn: string, maxAttempts: number) : string | null {
+  for (let i = 0; i < maxAttempts; i++) {
+    const fen = EndgameDecider.extractFromPgn(pgn);
+    if (fen) return fen;
+  }
+  return null;
+}
+
 export function SetupWidget() {
   const [mode, setMode] = useState<SetupMode>('menu');
   const [isGameStarted, setIsGameStarted] = useState(false);
@@ -53,7 +61,7 @@ export function SetupWidget() {
       const history = backgroundChess.history();
       setPgnMoves(history);
 
-      const endgameFen = EndgameDecider.extractFromPgn(pgn);
+      const endgameFen = extractEndgameWithRetries(pgn, 10);
       if (endgameFen) {
         const tempChess = new Chess();
         let foundIndex = history.length;
@@ -280,7 +288,7 @@ export function SetupWidget() {
         <div style={{ width: '100%', maxWidth: '600px' }}>
           <LichessSearchSetup
             onGameSelected={(game) => {
-              const endgameFen = EndgameDecider.extractFromPgn(game.pgn);
+              const endgameFen = extractEndgameWithRetries(game.pgn, 10);
               if (endgameFen) {
                 startPractice(15, endgameFen, 'w', game);
               } else {

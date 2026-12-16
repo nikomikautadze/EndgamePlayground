@@ -3,7 +3,7 @@ import {
   EngineEvaluation,
 } from '../../domain/engine/iChessEngine.ts';
 
-export class stockfishAdapter implements IChessEngine {
+export class StockfishAdapter implements IChessEngine {
   private worker: Worker | null = null;
   private callback: ((evalData: EngineEvaluation) => void) | null = null;
 

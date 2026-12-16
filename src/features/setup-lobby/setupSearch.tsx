@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { lichessRepo } from '../../infrastructure/lichessRepository.ts';
+import { lichessRepo } from '../../infrastructure/oracleRepository.ts';
 import { GameRecord } from '../../domain/interfaces/iGameRepository.ts';
 
 interface Props {
@@ -10,6 +10,7 @@ export function LichessSearchSetup({ onGameSelected }: Props) {
   const [games, setGames] = useState<GameRecord[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
     handleSearch('');
@@ -17,9 +18,21 @@ export function LichessSearchSetup({ onGameSelected }: Props) {
 
   const handleSearch = async (query: string) => {
     setIsLoading(true);
-    const results = await lichessRepo.searchGames(query);
-    setGames(results);
-    setIsLoading(false);
+    setErrorMsg('');
+    try {
+      const results = await lichessRepo.searchGames(query);
+      setGames(results);
+    } catch (error) {
+      console.error('Failed to search games:', error);
+      setErrorMsg(
+        error instanceof Error
+          ? error.message
+          : 'Failed to load games from Oracle',
+      );
+      setGames([]);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -29,10 +42,13 @@ export function LichessSearchSetup({ onGameSelected }: Props) {
       <div style={searchControlsStyle}>
         <input
           type="text"
-          placeholder="Search player, ID..."
+          placeholder="Search player, event..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          style={searchInputStyle} // ASIGNADO
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') handleSearch(searchQuery);
+          }}
+          style={searchInputStyle}
         />
         <button
           onClick={() => handleSearch(searchQuery)}
@@ -49,6 +65,10 @@ export function LichessSearchSetup({ onGameSelected }: Props) {
       <div style={listContainerStyle}>
         {isLoading ? (
           <p style={{ color: '#888', textAlign: 'center' }}>Loading games...</p>
+        ) : errorMsg ? (
+          <p style={{ color: '#ff6b6b', textAlign: 'center' }}>{errorMsg}</p>
+        ) : games.length === 0 ? (
+          <p style={{ color: '#888', textAlign: 'center' }}>No games found.</p>
         ) : (
           games.map((game) => (
             <div
@@ -81,7 +101,6 @@ export function LichessSearchSetup({ onGameSelected }: Props) {
     </div>
   );
 }
-
 
 const searchContainerStyle = {
   backgroundColor: '#0a0a0a',

@@ -6,4 +6,4 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>
     <App />
   </React.StrictMode>
-);
+); // getElementByID('root') returns HTMLElement | null todo error checks

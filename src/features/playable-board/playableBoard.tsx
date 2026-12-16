@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Chessboard } from 'react-chessboard';
 import { Chess } from 'chess.js';
-import { stockfishAdapter } from '../../infrastructure/engine/stockfishAdapter.ts';
+import { StockfishAdapter } from '../../infrastructure/engine/stockfishAdapter.ts';
 import { GameRecord } from '../../domain/interfaces/iGameRepository.ts';
 
 interface PlayableBoardProps {
@@ -19,7 +19,7 @@ export function PlayableBoard({
 }: PlayableBoardProps) {
   const [fen, setFen] = useState(initialFen);
   const game = useMemo(() => new Chess(initialFen), [initialFen]);
-  const engine = useMemo(() => new stockfishAdapter(), []);
+  const engine = useMemo(() => new StockfishAdapter(), []);
 
   useEffect(() => {
     engine.setDifficulty(difficulty);
