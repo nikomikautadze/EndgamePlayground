@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: check repository
+      - name: checkout repository
         uses: actions/checkout@v7
 
       - name: setup node.js
@@ -26,5 +26,22 @@ jobs:
 
       - name: Build
         run: npm run build
-      
+
+    build-docker:
+      runs-on: ubuntu-latest
+
+      steps:
+        - name: checkout repository
+          uses: actions/checkout@v7
+
+        - name: setup docker build
+          uses: docker/setup-buildx-action@v4
+
+        - name: build docker image
+          uses: docker/build-push-action@v7
+          with:
+            context: .
+            push: false
+            tags: endgame-playground:ci
+
       
