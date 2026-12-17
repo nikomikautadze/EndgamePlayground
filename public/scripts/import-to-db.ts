@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 
 const ORDS_GAMES_URL =  'https://gfda41abec40a4d-f7hkz0kh2e11jang.adb.eu-madrid-1.oraclecloudapps.com/ords/admin/chess/games';
-const PGN_PATH = '../data/lichess_db_broadcast_2026-11.pgn';
+//const PGN_PATH = '../data/lichess_db_broadcast_2026-11.pgn';
 
 interface Row {
   whitePlayer: string | null;
