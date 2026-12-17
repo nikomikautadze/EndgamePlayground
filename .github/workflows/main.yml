@@ -1,0 +1,30 @@
+name: CI
+on:
+  push:
+    branches: ["main"]
+  pull_request: 
+
+jobs: 
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: check repository
+        uses: actions/checkout@v4
+
+      - name: setup node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: install dependencies
+        run: npm ci
+
+      - name: typecheck
+        run: npx tsc --noEmit
+
+      - name: Build
+        run: npm run build
+      
+      
